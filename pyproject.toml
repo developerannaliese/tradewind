@@ -1,0 +1,91 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "tradewind"
+version = "0.1.0"
+description = "Validate whether weather signals predict commodity prices."
+readme = "README.md"
+license = "MIT"
+requires-python = ">=3.11"
+dependencies = [
+    "numpy>=1.24",
+    "scipy>=1.10",
+    "pandas>=2.0",
+    "statsmodels>=0.14",
+    "yfinance>=0.2",
+    "httpx>=0.24",
+    "click>=8.1",
+    "rich>=13.0",
+    "matplotlib>=3.7",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=7.0",
+    "pytest-cov",
+    "ruff>=0.1",
+    "mypy",
+    "pandas-stubs",
+]
+hmm = [
+    "hmmlearn>=0.3",
+]
+wavelet = [
+    "PyWavelets>=1.4",
+]
+
+[project.scripts]
+tradewind = "tradewind.cli.main:cli"
+
+[project.entry-points."tradewind.data_sources"]
+openmeteo = "tradewind.data.weather:OpenMeteoSource"
+yahoo = "tradewind.data.prices:YahooFinanceSource"
+
+[project.entry-points."tradewind.tests"]
+pearson = "tradewind.analysis.correlation:PearsonCorrelation"
+spearman = "tradewind.analysis.correlation:SpearmanCorrelation"
+lagged_xcorr = "tradewind.analysis.correlation:LaggedCrossCorrelation"
+granger = "tradewind.analysis.causality:GrangerCausality"
+mutual_info = "tradewind.analysis.information:MutualInformation"
+transfer_entropy = "tradewind.analysis.information:TransferEntropy"
+linear_regression = "tradewind.analysis.regression:LinearRegression"
+multiple_regression = "tradewind.analysis.regression:MultipleRegression"
+spectral = "tradewind.analysis.spectral:SpectralAnalysis"
+wavelet = "tradewind.analysis.wavelet:WaveletDecomposition"
+
+[project.entry-points."tradewind.validators"]
+walk_forward = "tradewind.validation.walk_forward:WalkForwardValidator"
+monte_carlo = "tradewind.validation.monte_carlo:MonteCarloValidator"
+multiple_testing = "tradewind.validation.multiple_testing:MultipleTestingCorrector"
+decay = "tradewind.validation.decay:SignalDecayDetector"
+
+[project.entry-points."tradewind.signal_generators"]
+zscore = "tradewind.signals.zscore:ZScoreGenerator"
+hmm = "tradewind.signals.hmm:HMMRegimeDetector"
+ensemble = "tradewind.signals.ensemble:EnsembleScorer"
+
+[project.entry-points."tradewind.reporters"]
+terminal = "tradewind.report.terminal:TerminalReporter"
+json = "tradewind.report.json_export:JsonReporter"
+csv = "tradewind.report.csv_export:CsvReporter"
+chart = "tradewind.report.charts:ChartReporter"
+
+[tool.ruff]
+target-version = "py311"
+line-length = 100
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "W", "UP", "B"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+markers = [
+    "slow: marks tests as slow (deselect with '-m \"not slow\"')",
+    "integration: marks tests that hit external APIs",
+]
+
+[tool.mypy]
+python_version = "3.11"
+strict = true
