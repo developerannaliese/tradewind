@@ -69,12 +69,21 @@ class HMMRegimeDetector:
             TestError: If ``hmmlearn`` is not installed.
         """
         try:
+            from hmmlearn.base import ConvergenceMonitor  # type: ignore[import-untyped]
             from hmmlearn.hmm import GaussianHMM  # type: ignore[import-untyped]
+
+            # ConvergenceWarning location varies across hmmlearn versions.
+            try:
+                from sklearn.exceptions import ConvergenceWarning  # type: ignore[import-untyped]
+            except ImportError:
+                ConvergenceWarning = UserWarning  # type: ignore[misc,assignment]
         except ImportError:
             raise TestError(
                 "hmmlearn is not installed. Install it with: "
                 "pip install tradewind[hmm]"
             )
+
+        import warnings
 
         weather = pair.weather.series
         X = weather.values.reshape(-1, 1)
@@ -85,7 +94,18 @@ class HMMRegimeDetector:
             n_iter=self._n_iter,
             random_state=self._random_state,
         )
-        model.fit(X)
+
+        with warnings.catch_warnings():
+            warnings.simplefilter("ignore", category=ConvergenceWarning)
+            model.fit(X)
+
+        if not model.monitor_.converged:
+            logger.warning(
+                "HMM did not converge after %d iterations; "
+                "results may be unreliable.",
+                self._n_iter,
+            )
+
         hidden_states = model.predict(X)
 
         # The state with higher variance is the "extreme" regime.
@@ -136,13 +156,21 @@ class HMMRegimeDetector:
 
     @staticmethod
     def _infer_direction(test_results: list[TestResult]) -> SignalDirection:
-        """Choose direction based on the sign of test statistics.
+        """Choose direction via weighted majority vote across signed test statistics.
 
-        If any test statistic is negative the relationship is inverse
-        (extreme weather = price DOWN), so the signal is SHORT.
-        Otherwise, default to LONG.
+        Uses ``1 - p_value`` weighting so that more significant results
+        have more influence.  Only tests whose statistics can be negative
+        (correlation-type tests) participate in the vote.  Returns SHORT
+        if the negative evidence outweighs the positive, LONG otherwise.
         """
+        negative_weight = 0.0
+        positive_weight = 0.0
         for result in test_results:
             if result.statistic < 0:
-                return SignalDirection.SHORT
+                negative_weight += 1.0 - result.p_value
+            elif result.statistic > 0:
+                if result.effect_size is not None and abs(result.effect_size - abs(result.statistic)) < 1e-9:
+                    positive_weight += 1.0 - result.p_value
+        if negative_weight > positive_weight:
+            return SignalDirection.SHORT
         return SignalDirection.LONG

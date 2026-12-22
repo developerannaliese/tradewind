@@ -159,6 +159,8 @@ class TestResult:
                      selection criteria, etc.).
     """
 
+    __test__ = False  # Prevent pytest from trying to collect this as a test class.
+
     test_name: str
     statistic: float
     p_value: float

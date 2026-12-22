@@ -207,7 +207,7 @@ class LinearRegression:
             },
         )
 
-    def minimum_observations(self) -> int:
+    def minimum_observations(self, **kwargs: object) -> int:
         """OLS requires at least ~30 observations for the asymptotic
         properties of the estimators to hold reasonably well."""
         return 30
@@ -426,7 +426,7 @@ class MultipleRegression:
             },
         )
 
-    def minimum_observations(self) -> int:
+    def minimum_observations(self, **kwargs: object) -> int:
         """Multiple regression with several predictors requires more data
         than simple OLS.  50 observations is a conservative lower bound to
         maintain reasonable statistical power and avoid overfitting when

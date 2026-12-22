@@ -311,7 +311,7 @@ class WaveletDecomposition:
             },
         )
 
-    def minimum_observations(self) -> int:
+    def minimum_observations(self, **kwargs: object) -> int:
         """Wavelet decomposition needs enough data for multiple
         decomposition levels to be meaningful.  128 observations
         (~4 months of daily data) allows up to 6-7 levels with db4,

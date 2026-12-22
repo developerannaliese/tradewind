@@ -208,16 +208,27 @@ class OpenMeteoSource:
     def _resolve_coords(identifier: str) -> tuple[float, float]:
         """Resolve *identifier* to a ``(latitude, longitude)`` pair.
 
-        If *identifier* contains a comma it is treated as ``"lat,lon"``.
-        Otherwise it is looked up via :func:`config.resolve_location`.
+        Named locations (e.g. ``"Chicago, USA"``) are tried first via
+        :func:`config.resolve_location`.  If the name lookup fails and
+        the identifier looks like a ``"lat,lon"`` numeric pair, it is
+        parsed as coordinates.
 
         Raises
         ------
         DataError
             If a ``"lat,lon"`` string cannot be parsed.
         ConfigError
-            If a named location is not found.
+            If a named location is not found and the identifier is not
+            a valid numeric ``"lat,lon"`` pair.
         """
+        # Always try the named-location lookup first so that
+        # "Chicago, USA" is never mistaken for a lat/lon string.
+        try:
+            return resolve_location(identifier)
+        except ConfigError:
+            pass
+
+        # Fall back to parsing as "lat,lon" if the name lookup failed.
         if "," in identifier:
             parts = identifier.split(",", maxsplit=1)
             try:
@@ -229,4 +240,5 @@ class OpenMeteoSource:
                 ) from exc
             return lat, lon
 
+        # Re-raise the original ConfigError with the helpful message.
         return resolve_location(identifier)

@@ -38,6 +38,6 @@ class StatisticalTest(Protocol):
         """
         ...
 
-    def minimum_observations(self) -> int:
+    def minimum_observations(self, **kwargs: object) -> int:
         """Minimum data points needed for this test to be valid."""
         ...

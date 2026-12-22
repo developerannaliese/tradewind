@@ -64,8 +64,11 @@ def simulate(
     cost_per_trade = commission_pct + slippage_pct  # applied on each position change
 
     # Build a lookup: date -> SignalDirection.
-    signal_map: dict[datetime, SignalDirection] = {
-        sig.timestamp: sig.direction for sig in signals
+    # Normalise signal timestamps to pd.Timestamp so they match the
+    # price index regardless of whether signals carry datetime or
+    # pd.Timestamp objects.
+    signal_map: dict[pd.Timestamp, SignalDirection] = {
+        pd.Timestamp(sig.timestamp): sig.direction for sig in signals
     }
 
     # --- Walk through each day and determine positions -----------------------

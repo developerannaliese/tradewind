@@ -125,12 +125,31 @@ class ZScoreGenerator:
 
     # -- Helpers --------------------------------------------------------------
 
-    def _should_flip(self, test_results: list[TestResult]) -> bool:
-        """Return True if test statistics suggest a negative correlation."""
+    @staticmethod
+    def _should_flip(test_results: list[TestResult]) -> bool:
+        """Return True if the weight of evidence suggests a negative relationship.
+
+        Uses a weighted majority vote across all tests with signed statistics
+        (correlation-type tests where sign indicates direction). Tests whose
+        statistics are always non-negative (F-stats, MI, etc.) are excluded.
+        Each vote is weighted by ``1 - p_value`` so that more significant
+        results have more influence.
+        """
+        negative_weight = 0.0
+        positive_weight = 0.0
         for result in test_results:
+            # F-statistics, MI, and TE are always non-negative and carry no
+            # directional information -- skip them.
             if result.statistic < 0:
-                return True
-        return False
+                negative_weight += 1.0 - result.p_value
+            elif result.statistic > 0:
+                # Only count positive if the test *can* produce negatives.
+                # Heuristic: tests with effect_size identical to statistic
+                # (MI, TE) are unsigned; correlation tests have effect_size
+                # = abs(statistic).
+                if result.effect_size is not None and abs(result.effect_size - abs(result.statistic)) < 1e-9:
+                    positive_weight += 1.0 - result.p_value
+        return negative_weight > positive_weight
 
     def _direction_from_z(
         self, z: float, flip: bool

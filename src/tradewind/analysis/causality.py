@@ -177,24 +177,33 @@ class GrangerCausality:
                 best_f = float(f_stat)
                 best_lag = lag
 
+        # Bonferroni correction for scanning multiple lags: multiply the
+        # best single-lag p-value by the number of lags tested.
+        n_lags_tested = len(lag_details)
+        corrected_p = min(best_p * n_lags_tested, 1.0)
+
         logger.info(
-            "Granger causality: best lag=%d, F=%.4f, p=%.6f",
+            "Granger causality: best lag=%d, F=%.4f, p=%.6f (corrected=%.6f, %d lags)",
             best_lag,
             best_f,
             best_p,
+            corrected_p,
+            n_lags_tested,
         )
 
-        confidence = p_value_to_confidence(best_p)
+        confidence = p_value_to_confidence(corrected_p)
 
         return TestResult(
             test_name=self.name,
             statistic=best_f,
-            p_value=best_p,
+            p_value=corrected_p,
             confidence=confidence,
             effect_size=None,
             optimal_lag=best_lag,
             details={
                 "max_lag_tested": max_lag,
+                "n_lags_tested": n_lags_tested,
+                "uncorrected_p_value": best_p,
                 "lag_results": lag_details,
             },
         )

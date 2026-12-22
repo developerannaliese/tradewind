@@ -86,7 +86,7 @@ class PearsonCorrelation:
             details={"r": float(r), "n": pair.n_observations},
         )
 
-    def minimum_observations(self) -> int:
+    def minimum_observations(self, **kwargs: object) -> int:
         """Pearson requires at least ~30 observations for the CLT-based
         p-value approximation to be reliable."""
         return 30
@@ -167,7 +167,7 @@ class SpearmanCorrelation:
             details={"rho": float(rho), "n": pair.n_observations},
         )
 
-    def minimum_observations(self) -> int:
+    def minimum_observations(self, **kwargs: object) -> int:
         """Spearman requires at least ~30 observations for reliable
         asymptotic p-value estimation."""
         return 30
@@ -298,22 +298,31 @@ class LaggedCrossCorrelation:
 
         effect = abs(best_r)
 
+        # Bonferroni correction for scanning multiple lags: multiply the
+        # best single-lag p-value by the number of lags tested.  This
+        # prevents the test from inflating significance when it cherry-picks
+        # the best lag from a large scan.
+        n_lags_tested = len(lag_correlations)
+        corrected_p = min(best_p * n_lags_tested, 1.0)
+
         return TestResult(
             test_name=self.name,
             statistic=best_r,
-            p_value=best_p,
-            confidence=p_value_to_confidence(best_p, effect_size=effect),
+            p_value=corrected_p,
+            confidence=p_value_to_confidence(corrected_p, effect_size=effect),
             effect_size=effect,
             optimal_lag=best_lag,
             details={
                 "max_lag": max_lag,
+                "n_lags_tested": n_lags_tested,
+                "uncorrected_p_value": best_p,
                 "lag_correlations": lag_correlations,
                 "lag_pvalues": lag_pvalues,
                 "n_per_lag": n_per_lag,
             },
         )
 
-    def minimum_observations(self) -> int:
+    def minimum_observations(self, **kwargs: object) -> int:
         """Need enough data so that even at max_lag, there are still ~30
         observations remaining for a reliable Pearson correlation."""
         return self.DEFAULT_MAX_LAG + 30

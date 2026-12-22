@@ -156,6 +156,7 @@ class MonteCarloValidator:
 
         real_statistic = abs(result.statistic)
         permuted_statistics: list[float] = []
+        n_failures = 0
 
         logger.info(
             "Monte Carlo: running %d block-permutations (block_size=%d)",
@@ -196,19 +197,36 @@ class MonteCarloValidator:
                 logger.debug(
                     "Monte Carlo permutation %d failed: %s", i, exc
                 )
-                # Count failures as not exceeding the real statistic.
-                permuted_statistics.append(0.0)
+                # Exclude failed permutations from the null distribution
+                # rather than inserting 0.0, which would bias the rank
+                # downward and make signals appear more robust than they are.
+                n_failures += 1
+
+        if n_failures > 0:
+            logger.info(
+                "Monte Carlo: %d/%d permutations failed and were excluded",
+                n_failures,
+                n_permutations,
+            )
 
         # Permutation rank: fraction of permuted statistics >= real statistic.
-        perm_array = np.array(permuted_statistics)
-        permutation_rank = float(np.mean(perm_array >= real_statistic))
+        if not permuted_statistics:
+            # All permutations failed -- cannot compute a meaningful rank.
+            permutation_rank = 1.0
+        else:
+            perm_array = np.array(permuted_statistics)
+            permutation_rank = float(np.mean(perm_array >= real_statistic))
         is_robust = permutation_rank < significance_level
 
         # Distribution percentiles for diagnostics.
-        percentiles = {
-            f"p{p}": float(np.percentile(perm_array, p))
-            for p in [5, 25, 50, 75, 90, 95, 99]
-        }
+        if permuted_statistics:
+            perm_array = np.array(permuted_statistics)
+            percentiles = {
+                f"p{p}": float(np.percentile(perm_array, p))
+                for p in [5, 25, 50, 75, 90, 95, 99]
+            }
+        else:
+            percentiles = {}
 
         logger.info(
             "Monte Carlo: real_stat=%.4f, permutation_rank=%.4f, robust=%s",
@@ -225,6 +243,8 @@ class MonteCarloValidator:
             permutation_rank=permutation_rank,
             details={
                 "n_permutations": n_permutations,
+                "n_successful": len(permuted_statistics),
+                "n_failures": n_failures,
                 "block_size": block_size,
                 "real_statistic": real_statistic,
                 "significance_level": significance_level,

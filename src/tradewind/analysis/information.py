@@ -93,8 +93,7 @@ def _joint_histogram(
         Shape ``(n_bins_x, n_bins_y)`` count array.
     """
     hist = np.zeros((n_bins_x, n_bins_y), dtype=float)
-    for xi, yi in zip(bx, by):
-        hist[xi, yi] += 1.0
+    np.add.at(hist, (bx, by), 1.0)
     return hist
 
 
@@ -119,8 +118,7 @@ def _joint_histogram_3d(
         Shape ``(n_bins, n_bins, n_bins)`` count array.
     """
     hist = np.zeros((n_bins, n_bins, n_bins), dtype=float)
-    for xi, yi, zi in zip(bx, by, bz):
-        hist[xi, yi, zi] += 1.0
+    np.add.at(hist, (bx, by, bz), 1.0)
     return hist
 
 
@@ -342,7 +340,7 @@ class MutualInformation:
             also the MI value, and ``p_value`` comes from the permutation
             test.
         """
-        n_bins: int = int(kwargs.get("n_bins", 20))  # type: ignore[arg-type]
+        n_bins_requested: int = int(kwargs.get("n_bins", 20))  # type: ignore[arg-type]
         n_permutations: int = int(kwargs.get("n_permutations", 1000))  # type: ignore[arg-type]
 
         weather = pair.weather.series.values.astype(float)
@@ -365,6 +363,10 @@ class MutualInformation:
                 optimal_lag=None,
                 details={"error": f"Insufficient observations: {n_obs} < {min_obs}"},
             )
+
+        # Adaptive bin count: cap so that we average at least 5 observations
+        # per cell in the 2-D histogram (n_bins^2 cells).
+        n_bins = min(n_bins_requested, max(2, int(np.sqrt(n_obs / 5))))
 
         # Discretize into equal-frequency bins.
         bw = _equal_frequency_bins(weather, n_bins)
@@ -504,7 +506,7 @@ class TransferEntropy:
             ``p_value`` comes from the permutation test.
         """
         lag: int = int(kwargs.get("lag", 1))  # type: ignore[arg-type]
-        n_bins: int = int(kwargs.get("n_bins", 20))  # type: ignore[arg-type]
+        n_bins_requested: int = int(kwargs.get("n_bins", 20))  # type: ignore[arg-type]
         n_permutations: int = int(kwargs.get("n_permutations", 1000))  # type: ignore[arg-type]
 
         weather = pair.weather.series.values.astype(float)
@@ -535,6 +537,11 @@ class TransferEntropy:
         y_t = price[lag:]
         y_past = price[:-lag]
         x_past = weather[:-lag]
+
+        # Adaptive bin count: cap so that we average at least 5 observations
+        # per cell in the 3-D histogram (n_bins^3 cells).
+        n_lagged = len(y_t)
+        n_bins = min(n_bins_requested, max(2, int(np.cbrt(n_lagged / 5))))
 
         # Discretize all three into equal-frequency bins.
         b_yt = _equal_frequency_bins(y_t, n_bins)

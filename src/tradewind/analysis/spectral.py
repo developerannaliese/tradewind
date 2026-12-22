@@ -244,7 +244,7 @@ class SpectralAnalysis:
             },
         )
 
-    def minimum_observations(self) -> int:
+    def minimum_observations(self, **kwargs: object) -> int:
         """FFT-based methods need a reasonable number of data points to
         resolve meaningful frequency components.  256 observations (roughly
         8-9 months of daily data) is the minimum for a useful spectral
