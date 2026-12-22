@@ -33,6 +33,68 @@ CLI:
 tradewind analyze coffee "São Paulo"
 ```
 
+## Sample output
+
+```
+╭──────────── Tradewind Analysis ────────────╮
+│ Commodity:        cocoa                     │
+│ Location:         Abidjan, Ivory Coast      │
+│ Weather Variable: soil_moisture_0_to_7cm    │
+│ Date Range:       2019-01-01 to 2024-12-15  │
+│ Observations:     2,170                     │
+╰─────────────────────────────────────────────╯
+
+              Statistical Tests
+┌────────────────────┬──────────┬────────┬────────────┬─────┐
+│ Test               │ Statistic│ p-value│ Confidence │ Lag │
+├────────────────────┼──────────┼────────┼────────────┼─────┤
+│ pearson            │  -0.3812 │ 0.0000 │ HIGH       │  -- │
+│ spearman           │  -0.3647 │ 0.0000 │ HIGH       │  -- │
+│ lagged_xcorr       │  -0.4253 │ 0.0003 │ HIGH       │  12 │
+│ granger_causality  │   4.1820 │ 0.0210 │ MODERATE   │   8 │
+│ mutual_information │   0.0891 │ 0.0010 │ MODERATE   │  -- │
+│ transfer_entropy   │   0.0234 │ 0.0040 │ MODERATE   │   1 │
+│ linear_regression  │  48.2100 │ 0.0000 │ HIGH       │  -- │
+│ spectral           │   0.4710 │ 0.0012 │ HIGH       │  -- │
+└────────────────────┴──────────┴────────┴────────────┴─────┘
+
+           Validation Results
+┌──────────────────────┬─────────┬──────────────────┐
+│ Method               │ Robust? │ Corrected p-value│
+├──────────────────────┼─────────┼──────────────────┤
+│ walk_forward         │ ✔       │ 0.0031           │
+│ monte_carlo          │ ✔       │ 0.0080           │
+│ multiple_testing     │ ✔       │ 0.0001           │
+│ signal_decay         │ ✔       │ 0.3200           │
+└──────────────────────┴─────────┴──────────────────┘
+
+╭────────── Signal Summary ──────────╮
+│ Total Signals: 187                 │
+│   94 long  |  93 short  |  0 flat  │
+╰────────────────────────────────────╯
+
+         Backtest Performance
+┌──────────────┬─────────┬───────────┐
+│ Metric       │   Value │ Benchmark │
+├──────────────┼─────────┼───────────┤
+│ Total Return │ +3.3400 │    0.8120 │
+│ Sharpe Ratio │  0.8500 │        -- │
+│ Max Drawdown │  0.1820 │        -- │
+│ Win Rate     │  0.5400 │        -- │
+│ N Trades     │      74 │        -- │
+└──────────────┴─────────┴───────────┘
+
+╭──────────────────── Verdict ────────────────────╮
+│ Overall Confidence: HIGH                        │
+│                                                 │
+│ Strong weather-price signal detected between    │
+│ soil_moisture_0_to_7cm at Abidjan, Ivory Coast  │
+│ and cocoa over 2,170 observations (2019-01-01   │
+│ to 2024-12-15); 4/4 validation(s) robust;       │
+│ backtest return +334.0% vs benchmark +81.2%.    │
+╰─────────────────────────────────────────────────╯
+```
+
 ## CLI usage
 
 The CLI is built on Click and exposes one analysis command plus four

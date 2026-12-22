@@ -5,7 +5,7 @@ Third-party sources register via entry points in ``tradewind.data_sources``.
 """
 
 from tradewind.data.alignment import align
-from tradewind.data.cleaning import clean_series
+from tradewind.data.cleaning import clean_series, ensure_stationary
 from tradewind.data.dataframe import DataFrameSource
 from tradewind.data.prices import YahooFinanceSource
 from tradewind.data.weather import OpenMeteoSource
@@ -24,5 +24,6 @@ __all__ = [
     "DataFrameSource",
     "align",
     "clean_series",
+    "ensure_stationary",
     "sources",
 ]

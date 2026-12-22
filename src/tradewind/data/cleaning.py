@@ -1,14 +1,16 @@
 """Data cleaning utilities for raw time series.
 
 These functions are applied to raw TimeSeries data before alignment.
-They handle NaN interpolation and outlier clipping so that downstream
-statistical tests receive clean, well-behaved inputs.
+They handle NaN interpolation, outlier clipping, and stationarity
+enforcement so that downstream statistical tests receive clean,
+well-behaved inputs.
 """
 from __future__ import annotations
 
 import logging
 
 import pandas as pd
+from statsmodels.tsa.stattools import adfuller
 
 logger = logging.getLogger(__name__)
 
@@ -153,3 +155,65 @@ def clean_series(
         result = clip_outliers(result, n_sigma=n_sigma)
 
     return result
+
+
+def ensure_stationary(
+    series: pd.Series,
+    significance: float = 0.05,
+    max_diffs: int = 2,
+) -> tuple[pd.Series, int]:
+    """Test for stationarity and difference the series if needed.
+
+    Uses the Augmented Dickey-Fuller (ADF) test.  If the null hypothesis
+    of a unit root cannot be rejected at *significance*, the series is
+    first-differenced and re-tested.  This repeats up to *max_diffs*
+    times.
+
+    Parameters
+    ----------
+    series:
+        Input series (not mutated).
+    significance:
+        p-value threshold for the ADF test.
+    max_diffs:
+        Maximum number of differencing operations to apply.
+
+    Returns
+    -------
+    tuple[pd.Series, int]
+        ``(stationary_series, n_diffs)`` where *n_diffs* is the number
+        of times the series was differenced (0 if already stationary).
+    """
+    result = series.copy()
+    n_diffs = 0
+
+    for _ in range(max_diffs + 1):
+        if len(result.dropna()) < 20:
+            break
+        adf_stat, p_value, *_ = adfuller(
+            result.dropna(), autolag="AIC", result_object=False,
+        )
+        if p_value < significance:
+            # Stationary -- we're done.
+            if n_diffs > 0:
+                logger.info(
+                    "Series %r is stationary after %d differencing(s) "
+                    "(ADF p=%.4f)",
+                    series.name, n_diffs, p_value,
+                )
+            return result, n_diffs
+
+        if n_diffs >= max_diffs:
+            break
+
+        # Difference and try again.
+        result = result.diff().dropna()
+        n_diffs += 1
+
+    logger.warning(
+        "Series %r remains non-stationary after %d differencing(s) "
+        "(ADF p=%.4f). Granger causality and other tests that assume "
+        "stationarity may produce spurious results.",
+        series.name, n_diffs, p_value,
+    )
+    return result, n_diffs

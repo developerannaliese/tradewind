@@ -15,7 +15,7 @@ import pandas as pd
 from tradewind.analysis import tests as tests_registry
 from tradewind.backtest.engine import simulate
 from tradewind.config import PipelineConfig, resolve_location, resolve_ticker
-from tradewind.data import align, clean_series
+from tradewind.data import align, clean_series, ensure_stationary
 from tradewind.data import sources as sources_registry
 from tradewind.data.dataframe import DataFrameSource
 from tradewind.errors import TestError, ValidationError
@@ -134,6 +134,34 @@ class Pipeline:
             source=price_ts.source,
             metadata=price_ts.metadata,
         )
+
+        # -- 3a. Stationarity check -----------------------------------------
+        # Auto-difference non-stationary series so that tests assuming
+        # stationarity (Granger causality, transfer entropy) are valid.
+        w_stat, w_diffs = ensure_stationary(weather_cleaned.series)
+        p_stat, p_diffs = ensure_stationary(price_cleaned.series)
+        if w_diffs > 0:
+            weather_cleaned = TimeSeries(
+                name=weather_cleaned.name,
+                series=w_stat,
+                unit=weather_cleaned.unit,
+                source=weather_cleaned.source,
+                metadata={
+                    **weather_cleaned.metadata,
+                    "differenced": w_diffs,
+                },
+            )
+        if p_diffs > 0:
+            price_cleaned = TimeSeries(
+                name=price_cleaned.name,
+                series=p_stat,
+                unit=price_cleaned.unit,
+                source=price_cleaned.source,
+                metadata={
+                    **price_cleaned.metadata,
+                    "differenced": p_diffs,
+                },
+            )
 
         # -- 3b. Fetch, clean, and collect additional factors -----------------
         factor_series: list[TimeSeries] = []
@@ -268,6 +296,32 @@ class Pipeline:
             source=price_ts.source,
             metadata=price_ts.metadata,
         )
+
+        # -- Stationarity check ----------------------------------------------
+        w_stat, w_diffs = ensure_stationary(weather_cleaned.series)
+        p_stat, p_diffs = ensure_stationary(price_cleaned.series)
+        if w_diffs > 0:
+            weather_cleaned = TimeSeries(
+                name=weather_cleaned.name,
+                series=w_stat,
+                unit=weather_cleaned.unit,
+                source=weather_cleaned.source,
+                metadata={
+                    **weather_cleaned.metadata,
+                    "differenced": w_diffs,
+                },
+            )
+        if p_diffs > 0:
+            price_cleaned = TimeSeries(
+                name=price_cleaned.name,
+                series=p_stat,
+                unit=price_cleaned.unit,
+                source=price_cleaned.source,
+                metadata={
+                    **price_cleaned.metadata,
+                    "differenced": p_diffs,
+                },
+            )
 
         # -- Fetch, clean, and collect additional factors ---------------------
         factor_series: list[TimeSeries] = []
