@@ -5,15 +5,11 @@ SpectralAnalysis requires 256+ observations and uses permutation p-values.
 """
 from __future__ import annotations
 
-from datetime import date
-
 import numpy as np
 import pandas as pd
-import pytest
 
 from tradewind.analysis.spectral import SpectralAnalysis
 from tradewind.types import AlignedPair, Confidence, TimeSeries
-
 
 # ---------------------------------------------------------------------------
 # Helper

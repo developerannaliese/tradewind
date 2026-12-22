@@ -5,12 +5,9 @@ from __future__ import annotations
 import os
 from datetime import date
 
-import pytest
-
 from tradewind.report.charts import ChartReporter
 from tradewind.report.protocols import Reporter
 from tradewind.types import AnalysisReport, Confidence, TestResult
-
 
 # ---------------------------------------------------------------------------
 # Helpers

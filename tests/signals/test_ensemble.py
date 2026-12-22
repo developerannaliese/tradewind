@@ -10,10 +10,8 @@ from tradewind.analysis.correlation import PearsonCorrelation
 from tradewind.signals.ensemble import EnsembleScorer
 from tradewind.types import (
     AlignedPair,
-    Confidence,
     Signal,
     SignalDirection,
-    TestResult,
     TimeSeries,
 )
 
@@ -23,7 +21,8 @@ def make_pair(n=500, seed=42, correlation=0.5, lag=0):
     dates = pd.date_range("2020-01-01", periods=n, freq="D")
     weather = rng.standard_normal(n)
     if lag > 0:
-        price = np.roll(weather, lag) * correlation + rng.standard_normal(n) * (1 - abs(correlation))
+        noise = rng.standard_normal(n) * (1 - abs(correlation))
+        price = np.roll(weather, lag) * correlation + noise
         price[:lag] = rng.standard_normal(lag)
     else:
         price = weather * correlation + rng.standard_normal(n) * (1 - abs(correlation))

@@ -9,7 +9,6 @@ from tradewind.data.dataframe import DataFrameSource
 from tradewind.errors import DataError
 from tradewind.types import TimeSeries
 
-
 # ---------------------------------------------------------------------------
 # Helpers
 # ---------------------------------------------------------------------------

@@ -12,13 +12,11 @@ import math
 import numpy as np
 import pandas as pd
 
-from tradewind.errors import ValidationError
 from tradewind.types import (
     AlignedPair,
     TestResult,
     TimeSeries,
     ValidationResult,
-    p_value_to_confidence,
 )
 
 logger = logging.getLogger(__name__)

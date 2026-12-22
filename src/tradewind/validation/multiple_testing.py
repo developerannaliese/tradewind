@@ -11,7 +11,7 @@ import logging
 import numpy as np
 from statsmodels.stats.multitest import multipletests
 
-from tradewind.types import TestResult, AlignedPair, ValidationResult
+from tradewind.types import AlignedPair, TestResult, ValidationResult
 
 logger = logging.getLogger(__name__)
 

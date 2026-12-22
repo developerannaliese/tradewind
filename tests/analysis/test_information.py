@@ -7,15 +7,11 @@ tolerance thresholds (p < 0.1 for "significant").
 """
 from __future__ import annotations
 
-from datetime import date
-
 import numpy as np
 import pandas as pd
-import pytest
 
 from tradewind.analysis.information import MutualInformation, TransferEntropy
 from tradewind.types import AlignedPair, Confidence, TimeSeries
-
 
 # ---------------------------------------------------------------------------
 # Helper

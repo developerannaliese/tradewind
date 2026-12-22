@@ -20,7 +20,8 @@ def make_pair(n=500, seed=42, correlation=0.5, lag=0):
     dates = pd.date_range("2020-01-01", periods=n, freq="D")
     weather = rng.standard_normal(n)
     if lag > 0:
-        price = np.roll(weather, lag) * correlation + rng.standard_normal(n) * (1 - abs(correlation))
+        noise = rng.standard_normal(n) * (1 - abs(correlation))
+        price = np.roll(weather, lag) * correlation + noise
         price[:lag] = rng.standard_normal(lag)
     else:
         price = weather * correlation + rng.standard_normal(n) * (1 - abs(correlation))
@@ -95,6 +96,6 @@ class TestZScore:
         # Signals at the same index should have opposite directions.
         assert len(signals_positive) == len(signals_negative)
         flipped = sum(
-            1 for p, n in zip(pos_dirs, neg_dirs) if p != n
+            1 for p, n in zip(pos_dirs, neg_dirs, strict=False) if p != n
         )
         assert flipped == len(pos_dirs)

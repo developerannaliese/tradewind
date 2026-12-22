@@ -5,11 +5,8 @@ using synthetic data with fixed seeds for full reproducibility.
 """
 from __future__ import annotations
 
-from datetime import date
-
 import numpy as np
 import pandas as pd
-import pytest
 
 from tradewind.analysis.correlation import (
     LaggedCrossCorrelation,
@@ -17,7 +14,6 @@ from tradewind.analysis.correlation import (
     SpearmanCorrelation,
 )
 from tradewind.types import AlignedPair, Confidence, TimeSeries
-
 
 # ---------------------------------------------------------------------------
 # Helper

@@ -4,15 +4,11 @@ Covers GrangerCausality using synthetic data with fixed seeds.
 """
 from __future__ import annotations
 
-from datetime import date
-
 import numpy as np
 import pandas as pd
-import pytest
 
 from tradewind.analysis.causality import GrangerCausality
 from tradewind.types import AlignedPair, Confidence, TimeSeries
-
 
 # ---------------------------------------------------------------------------
 # Helper

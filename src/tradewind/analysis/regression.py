@@ -19,7 +19,6 @@ from __future__ import annotations
 
 import logging
 
-import numpy as np
 import pandas as pd
 import statsmodels.api as sm
 
@@ -154,16 +153,16 @@ class LinearRegression:
         # Build human-readable coefficient names.
         coef_names = ["const", pair.weather.name or "weather"]
         coefficients = {
-            name: float(val) for name, val in zip(coef_names, model.params)
+            name: float(val) for name, val in zip(coef_names, model.params, strict=False)
         }
         std_errors = {
-            name: float(val) for name, val in zip(coef_names, model.bse)
+            name: float(val) for name, val in zip(coef_names, model.bse, strict=False)
         }
         t_stats = {
-            name: float(val) for name, val in zip(coef_names, model.tvalues)
+            name: float(val) for name, val in zip(coef_names, model.tvalues, strict=False)
         }
         t_pvalues = {
-            name: float(val) for name, val in zip(coef_names, model.pvalues)
+            name: float(val) for name, val in zip(coef_names, model.pvalues, strict=False)
         }
 
         # -- Compare weather-only vs weather+factors R-squared -------------
@@ -386,16 +385,16 @@ class MultipleRegression:
         r_squared = float(model.rsquared)
 
         coefficients = {
-            name: float(val) for name, val in zip(coef_names, model.params)
+            name: float(val) for name, val in zip(coef_names, model.params, strict=False)
         }
         std_errors = {
-            name: float(val) for name, val in zip(coef_names, model.bse)
+            name: float(val) for name, val in zip(coef_names, model.bse, strict=False)
         }
         t_stats = {
-            name: float(val) for name, val in zip(coef_names, model.tvalues)
+            name: float(val) for name, val in zip(coef_names, model.tvalues, strict=False)
         }
         t_pvalues = {
-            name: float(val) for name, val in zip(coef_names, model.pvalues)
+            name: float(val) for name, val in zip(coef_names, model.pvalues, strict=False)
         }
 
         logger.info(

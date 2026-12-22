@@ -204,7 +204,7 @@ class ChartReporter:
             (SignalDirection.SHORT, "red", "Short"),
         ]:
             mask = [d is direction for d in directions]
-            ts = [t for t, m in zip(timestamps, mask) if m]
+            ts = [t for t, m in zip(timestamps, mask, strict=False) if m]
             if not ts:
                 continue
             # Use y=0 if no price series to anchor dots.

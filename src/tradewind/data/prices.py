@@ -124,7 +124,11 @@ class YahooFinanceSource:
         if isinstance(df.columns, pd.MultiIndex):
             # MultiIndex columns: ("Close", "KC=F"), ("Open", "KC=F"), ...
             if "Close" in df.columns.get_level_values(0):
-                close = df["Close"].iloc[:, 0] if isinstance(df["Close"], pd.DataFrame) else df["Close"]
+                close_data = df["Close"]
+                if isinstance(close_data, pd.DataFrame):
+                    close = close_data.iloc[:, 0]
+                else:
+                    close = close_data
             else:
                 raise DataError(
                     f"Yahoo Finance data for {ticker!r} has no 'Close' column. "

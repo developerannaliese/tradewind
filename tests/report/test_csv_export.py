@@ -8,7 +8,6 @@ from tradewind.report.csv_export import CsvReporter
 from tradewind.report.protocols import Reporter
 from tradewind.types import AnalysisReport, Confidence, TestResult
 
-
 # ---------------------------------------------------------------------------
 # Helpers
 # ---------------------------------------------------------------------------

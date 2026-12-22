@@ -9,7 +9,6 @@ from tradewind.data.alignment import align, resample
 from tradewind.errors import AlignmentError
 from tradewind.types import AlignedPair, TimeSeries
 
-
 # ---------------------------------------------------------------------------
 # Helpers
 # ---------------------------------------------------------------------------

@@ -11,7 +11,6 @@ Usage::
 from __future__ import annotations
 
 import sys
-from datetime import date
 
 import click
 
@@ -123,7 +122,7 @@ def list_sources() -> None:
     from tradewind.data import sources
 
     click.echo("Available data sources:")
-    for name, source in sorted(sources.list_all().items()):
+    for name, _source in sorted(sources.list_all().items()):
         click.echo(f"  {name}")
 
 

@@ -5,15 +5,11 @@ with fixed seeds for reproducibility.
 """
 from __future__ import annotations
 
-from datetime import date
-
 import numpy as np
 import pandas as pd
-import pytest
 
 from tradewind.analysis.regression import LinearRegression, MultipleRegression
 from tradewind.types import AlignedPair, Confidence, TimeSeries
-
 
 # ---------------------------------------------------------------------------
 # Helper

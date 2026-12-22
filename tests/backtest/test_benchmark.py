@@ -11,7 +11,6 @@ import pytest
 from tradewind.backtest.benchmark import buy_and_hold_return, random_signal_baseline
 from tradewind.types import AlignedPair, TimeSeries
 
-
 # ---------------------------------------------------------------------------
 # Helpers
 # ---------------------------------------------------------------------------

@@ -12,7 +12,7 @@ from datetime import date
 
 import pandas as pd
 
-from tradewind.errors import AlignmentError, InsufficientDataError
+from tradewind.errors import AlignmentError
 from tradewind.types import AlignedPair, TimeSeries
 
 logger = logging.getLogger(__name__)
@@ -172,7 +172,7 @@ def align(
 
     # --- build aligned factor TimeSeries -------------------------------
     aligned_factors: list[TimeSeries] = []
-    for src, fs in zip(factor_sources, factor_series):
+    for src, fs in zip(factor_sources, factor_series, strict=False):
         aligned_factors.append(
             TimeSeries(
                 name=src.name,

@@ -3,8 +3,11 @@
 Any class satisfying this protocol can be registered and used in the pipeline.
 """
 from __future__ import annotations
+
 from typing import Protocol, runtime_checkable
+
 from tradewind.types import AlignedPair, TestResult
+
 
 @runtime_checkable
 class StatisticalTest(Protocol):

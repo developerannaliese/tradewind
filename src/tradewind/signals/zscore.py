@@ -147,7 +147,11 @@ class ZScoreGenerator:
                 # Heuristic: tests with effect_size identical to statistic
                 # (MI, TE) are unsigned; correlation tests have effect_size
                 # = abs(statistic).
-                if result.effect_size is not None and abs(result.effect_size - abs(result.statistic)) < 1e-9:
+                is_signed = (
+                    result.effect_size is not None
+                    and abs(result.effect_size - abs(result.statistic)) < 1e-9
+                )
+                if is_signed:
                     positive_weight += 1.0 - result.p_value
         return negative_weight > positive_weight
 

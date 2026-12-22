@@ -13,11 +13,9 @@ directly into the tradewind validation and reporting pipeline.
 """
 from __future__ import annotations
 
-import numpy as np
 from scipy import stats
 
 from tradewind.types import AlignedPair, TestResult, p_value_to_confidence
-
 
 # ---------------------------------------------------------------------------
 # Pearson correlation

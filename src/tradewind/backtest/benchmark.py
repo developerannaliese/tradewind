@@ -11,7 +11,7 @@ import logging
 import numpy as np
 import pandas as pd
 
-from tradewind.types import AlignedPair, Signal, SignalDirection
+from tradewind.types import AlignedPair
 
 logger = logging.getLogger(__name__)
 

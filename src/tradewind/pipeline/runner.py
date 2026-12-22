@@ -1,4 +1,6 @@
-"""Pipeline orchestration: fetch -> clean -> align -> analyze -> validate -> signal -> backtest -> report.
+"""Pipeline orchestration.
+
+fetch -> clean -> align -> analyze -> validate -> signal -> backtest -> report.
 
 This is the core engine that ties all tradewind modules together. Both the
 library API (validate()) and the CLI call into this.
@@ -7,16 +9,16 @@ library API (validate()) and the CLI call into this.
 from __future__ import annotations
 
 import logging
-from datetime import date
 
 import pandas as pd
 
 from tradewind.analysis import tests as tests_registry
 from tradewind.backtest.engine import simulate
 from tradewind.config import PipelineConfig, resolve_location, resolve_ticker
-from tradewind.data import align, clean_series, sources as sources_registry
+from tradewind.data import align, clean_series
+from tradewind.data import sources as sources_registry
 from tradewind.data.dataframe import DataFrameSource
-from tradewind.errors import DataError, TestError, ValidationError
+from tradewind.errors import TestError, ValidationError
 from tradewind.report import reporters as reporters_registry
 from tradewind.signals import generators as generators_registry
 from tradewind.types import AnalysisReport, Confidence
@@ -89,7 +91,10 @@ class Pipeline:
         # -- Resolve human-readable names to API identifiers ----------------
         ticker = resolve_ticker(commodity)
         coords = resolve_location(location)
-        logger.info("Resolved %r -> ticker %r, %r -> coords %s", commodity, ticker, location, coords)
+        logger.info(
+            "Resolved %r -> ticker %r, %r -> coords %s",
+            commodity, ticker, location, coords,
+        )
 
         # -- 1. Fetch weather -----------------------------------------------
         weather_source = sources_registry.get(config.weather_source)
@@ -268,7 +273,10 @@ class Pipeline:
         factor_series: list[TimeSeries] = []
         if factor_dfs:
             for i, (f_df, f_col) in enumerate(factor_dfs):
-                logger.info("Processing factor DataFrame %d/%d: column %r", i + 1, len(factor_dfs), f_col)
+                logger.info(
+                    "Processing factor DataFrame %d/%d: column %r",
+                    i + 1, len(factor_dfs), f_col,
+                )
                 f_source = DataFrameSource(f_df, name=f"user_factor_{i}")
                 f_ts = f_source.fetch(
                     f_col,
@@ -321,7 +329,6 @@ class Pipeline:
 
         Mutates *report* in place, appending results from each stage.
         """
-        from tradewind.types import AlignedPair  # noqa: F811 (for type hint clarity)
 
         # -- 6. Analyze -----------------------------------------------------
         self._run_tests(pair, config, report)

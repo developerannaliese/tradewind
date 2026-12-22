@@ -8,7 +8,6 @@ import pandas as pd
 import pytest
 
 from tradewind.types import (
-    AlignedPair,
     AnalysisReport,
     BacktestResult,
     Confidence,
@@ -19,7 +18,6 @@ from tradewind.types import (
     ValidationResult,
     p_value_to_confidence,
 )
-
 
 # ---------------------------------------------------------------------------
 # Enum value tests

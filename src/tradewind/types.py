@@ -2,7 +2,8 @@
 
 Every module in tradewind imports from this file. The types form a pipeline:
 
-    TimeSeries -> AlignedPair -> TestResult -> ValidationResult -> Signal -> BacktestResult -> AnalysisReport
+    TimeSeries -> AlignedPair -> TestResult -> ValidationResult
+    -> Signal -> BacktestResult -> AnalysisReport
 
 Design decisions:
 - Frozen dataclasses enforce immutability at each pipeline stage, preventing
@@ -21,7 +22,6 @@ from dataclasses import dataclass, field
 from datetime import date, datetime
 
 import pandas as pd
-
 
 # ---------------------------------------------------------------------------
 # Enums

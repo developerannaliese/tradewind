@@ -69,7 +69,6 @@ class HMMRegimeDetector:
             TestError: If ``hmmlearn`` is not installed.
         """
         try:
-            from hmmlearn.base import ConvergenceMonitor  # type: ignore[import-untyped]
             from hmmlearn.hmm import GaussianHMM  # type: ignore[import-untyped]
 
             # ConvergenceWarning location varies across hmmlearn versions.
@@ -77,11 +76,11 @@ class HMMRegimeDetector:
                 from sklearn.exceptions import ConvergenceWarning  # type: ignore[import-untyped]
             except ImportError:
                 ConvergenceWarning = UserWarning  # type: ignore[misc,assignment]
-        except ImportError:
+        except ImportError as exc:
             raise TestError(
                 "hmmlearn is not installed. Install it with: "
                 "pip install tradewind[hmm]"
-            )
+            ) from exc
 
         import warnings
 
@@ -169,7 +168,11 @@ class HMMRegimeDetector:
             if result.statistic < 0:
                 negative_weight += 1.0 - result.p_value
             elif result.statistic > 0:
-                if result.effect_size is not None and abs(result.effect_size - abs(result.statistic)) < 1e-9:
+                is_signed = (
+                    result.effect_size is not None
+                    and abs(result.effect_size - abs(result.statistic)) < 1e-9
+                )
+                if is_signed:
                     positive_weight += 1.0 - result.p_value
         if negative_weight > positive_weight:
             return SignalDirection.SHORT

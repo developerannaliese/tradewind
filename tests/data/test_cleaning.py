@@ -3,10 +3,8 @@ from __future__ import annotations
 
 import numpy as np
 import pandas as pd
-import pytest
 
 from tradewind.data.cleaning import clean_series, clip_outliers, interpolate_nans
-
 
 # ---------------------------------------------------------------------------
 # Helpers

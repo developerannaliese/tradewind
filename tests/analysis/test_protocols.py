@@ -7,7 +7,6 @@ from __future__ import annotations
 
 import pytest
 
-from tradewind.analysis.protocols import StatisticalTest
 from tradewind.analysis.causality import GrangerCausality
 from tradewind.analysis.correlation import (
     LaggedCrossCorrelation,
@@ -15,10 +14,10 @@ from tradewind.analysis.correlation import (
     SpearmanCorrelation,
 )
 from tradewind.analysis.information import MutualInformation, TransferEntropy
+from tradewind.analysis.protocols import StatisticalTest
 from tradewind.analysis.regression import LinearRegression, MultipleRegression
 from tradewind.analysis.spectral import SpectralAnalysis
 from tradewind.analysis.wavelet import WaveletDecomposition
-
 
 ALL_TEST_CLASSES = [
     PearsonCorrelation,

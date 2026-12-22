@@ -9,7 +9,6 @@ overfitting, which is exactly what tradewind is designed to prevent.
 from __future__ import annotations
 
 import logging
-from datetime import datetime
 
 import pandas as pd
 
@@ -207,7 +206,10 @@ def _build_trades(
                 direction_label = "long" if current_direction == 1 else "short"
                 round_trip_cost = entry_price * cost_per_trade + prev_price * cost_per_trade
                 pnl = (prev_price - entry_price) * current_direction - round_trip_cost
-                gross_return = (prev_price / entry_price - 1) * current_direction if entry_price != 0 else 0.0
+                if entry_price != 0:
+                    gross_return = (prev_price / entry_price - 1) * current_direction
+                else:
+                    gross_return = 0.0
                 return_pct = gross_return - (2 * cost_per_trade)
                 trades.append(
                     {
@@ -236,7 +238,10 @@ def _build_trades(
         direction_label = "long" if current_direction == 1 else "short"
         round_trip_cost = entry_price * cost_per_trade + last_price * cost_per_trade
         pnl = (last_price - entry_price) * current_direction - round_trip_cost
-        gross_return = (last_price / entry_price - 1) * current_direction if entry_price != 0 else 0.0
+        if entry_price != 0:
+            gross_return = (last_price / entry_price - 1) * current_direction
+        else:
+            gross_return = 0.0
         return_pct = gross_return - (2 * cost_per_trade)
         trades.append(
             {

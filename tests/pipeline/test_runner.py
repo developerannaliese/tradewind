@@ -8,7 +8,6 @@ from tradewind.config import PipelineConfig
 from tradewind.pipeline.runner import Pipeline
 from tradewind.types import AnalysisReport
 
-
 # ---------------------------------------------------------------------------
 # Fixtures
 # ---------------------------------------------------------------------------

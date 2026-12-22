@@ -147,9 +147,18 @@ class TerminalReporter:
         table.add_column("Details")
 
         for vr in report.validation_results:
-            robust_marker = Text("\u2714", style="green") if vr.is_robust else Text("\u2718", style="red")
-            corrected = _fmt(vr.corrected_p_value) if vr.corrected_p_value is not None else "--"
-            details_str = ", ".join(f"{k}={v}" for k, v in vr.details.items()) if vr.details else "--"
+            robust_marker = (
+                Text("\u2714", style="green") if vr.is_robust
+                else Text("\u2718", style="red")
+            )
+            corrected = (
+                _fmt(vr.corrected_p_value)
+                if vr.corrected_p_value is not None else "--"
+            )
+            details_str = (
+                ", ".join(f"{k}={v}" for k, v in vr.details.items())
+                if vr.details else "--"
+            )
             table.add_row(vr.method, robust_marker, corrected, details_str)
 
         self._console.print(table)
@@ -193,7 +202,11 @@ class TerminalReporter:
             bench_str = _fmt(benchmark) if benchmark is not None else "--"
 
             if benchmark is not None and higher_is_better is not None:
-                style = "green" if (higher_is_better and value > benchmark) or (not higher_is_better and value < benchmark) else "red"
+                beats = (
+                    (higher_is_better and value > benchmark)
+                    or (not higher_is_better and value < benchmark)
+                )
+                style = "green" if beats else "red"
                 val_text = Text(val_str, style=style)
             else:
                 val_text = Text(val_str)

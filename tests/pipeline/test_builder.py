@@ -7,7 +7,6 @@ import pytest
 from tradewind.pipeline.builder import PipelineBuilder
 from tradewind.types import AnalysisReport
 
-
 # ---------------------------------------------------------------------------
 # Fixtures
 # ---------------------------------------------------------------------------

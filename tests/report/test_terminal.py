@@ -8,7 +8,6 @@ from tradewind.report.protocols import Reporter
 from tradewind.report.terminal import TerminalReporter
 from tradewind.types import AnalysisReport, Confidence, TestResult
 
-
 # ---------------------------------------------------------------------------
 # Helpers
 # ---------------------------------------------------------------------------
